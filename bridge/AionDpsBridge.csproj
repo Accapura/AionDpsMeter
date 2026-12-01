@@ -29,4 +29,7 @@
   <ItemGroup>
     <EmbeddedResource Include="data\**\*.json" LogicalName="data/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <Target Name="VerifyPublishedGameData" AfterTargets="Publish">
+    <Exec Command="dotnet &quot;$(PublishDir)$(AssemblyName).dll&quot; --verify-data" />
+  </Target>
 </Project>

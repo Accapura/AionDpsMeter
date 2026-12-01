@@ -204,6 +204,11 @@ a{color:var(--accent)}
 .kv div{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.18)}
 .kv span{display:block;font-size:11px;color:var(--muted)}
 .kv b{font-size:15px}
+/* Profile accents from the official AION 2 character page. */
+.kv .character-power{color:#78f2fb}
+.kv .character-item-level{color:#fff}
+.character-stats span{color:rgb(255 255 255 / 70%)}
+.character-stats b{color:rgb(255 255 255 / 93%)}
 table.rk{width:100%;border-collapse:collapse;font-size:13px}
 table.rk th{text-align:left;font-size:11px;color:var(--muted);font-weight:600;padding:4px 6px}
 table.rk td{padding:6px;border-top:1px solid rgba(255,255,255,.08)}
@@ -424,12 +429,18 @@ details.how ol{margin:8px 0 6px 18px;padding:0;display:flex;flex-direction:colum
 /* «Что нового» */
 .wn-back{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,6,16,.55);backdrop-filter:blur(6px);animation:wnFade .25s ease}
 .wn-back.out{animation:wnFadeOut .22s ease forwards}
-.wn{width:min(560px,100%);max-height:100%;overflow:auto;border-radius:22px;padding:22px 22px 18px;background:linear-gradient(155deg,rgba(var(--g1),.98),rgba(var(--g2),.98));border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);display:flex;flex-direction:column;gap:16px;animation:wnPop .35s cubic-bezier(.2,.9,.3,1.2)}
+.wn{width:min(560px,100%);max-height:100%;overflow:hidden;border-radius:22px;padding:22px 22px 18px;background:linear-gradient(155deg,rgba(var(--g1),.98),rgba(var(--g2),.98));border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);display:flex;flex-direction:column;gap:16px;animation:wnPop .35s cubic-bezier(.2,.9,.3,1.2)}
 .wn-h{display:flex;align-items:center;gap:14px}
 .wn-h img{border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .wn-h h2{margin:2px 0 0;font-size:20px}
 .wn-l{display:flex;flex-direction:column;gap:8px}
-.wn-i{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);opacity:0;animation:wnItem .4s ease forwards;animation-delay:calc(.12s + var(--i) * .06s)}
+.wn > .wn-l{min-height:0;overflow:auto;padding-right:4px}
+.wn-h,.wn > .row{flex:none}
+.wn-version{border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.wn-version summary{cursor:pointer;padding:4px 2px}
+.wn-version summary span{float:right;color:var(--muted);font-size:12px}
+.wn-version[open]>.wn-l{margin-top:8px}
+.wn-i{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .wn-ic{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,198,107,.16);color:var(--accent)}
 .wn-i b{display:block;font-size:14px}
 .wn-i span{font-size:12.5px;color:var(--muted);line-height:1.45}

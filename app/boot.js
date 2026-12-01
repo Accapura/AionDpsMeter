@@ -35,8 +35,14 @@ function pick() {
   };
 }
 
+if (BASE.version.includes('-beta.')) {
+  const profile = path.resolve(path.dirname(app.getPath('exe')), 'beta-profile');
+  fs.mkdirSync(profile, { recursive: true });
+  app.setPath('userData', profile);
+}
+
 let chosen = null;
-try { chosen = pick(); } catch { chosen = null; }
+try { if (!BASE.version.includes('-beta.')) chosen = pick(); } catch { chosen = null; }
 global.__aionBoot = chosen
   ? { version: chosen.version, base: BASE.version, bridge: chosen.bridge, ok: chosen.ok }
   : { version: BASE.version, base: BASE.version, bridge: null, ok() { /* встроенная версия */ } };

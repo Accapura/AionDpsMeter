@@ -30,6 +30,14 @@ public sealed partial class CombatTracker
     /// <summary>Raised on the processing thread after a segment closes (kill, wipe, idle, zone change, manual).</summary>
     public event Action<FightRecord>? EncounterFinished;
 
+    public void NoteStreamGap()
+    {
+        lock (_gate)
+        {
+            if (_current is { IsActive: true } encounter) encounter.CaptureGaps++;
+        }
+    }
+
     /// <summary>Raised when the local character is identified.</summary>
     public event Action<string>? SelfIdentified;
 
@@ -205,7 +213,7 @@ public sealed partial class CombatTracker
     }
 
     /// <summary>Свой удар не по тому типу цели, что выбран в режиме: подсказать переключиться (манекен / босс подземелья / моб).</summary>
-    public event Action<string>? TargetSuggested;
+    public event Action<string, int>? TargetSuggested;
     private string? _sugKind; private int _sugCount; private long _sugFirstMs, _sugFiredMs;
 
     private void SuggestTarget(NpcInfo npc, long ms)
@@ -221,7 +229,7 @@ public sealed partial class CombatTracker
         if (kind != _sugKind || ms - _sugFirstMs > 5000) { _sugKind = kind; _sugCount = 0; _sugFirstMs = ms; }
         if (++_sugCount < 2) return; // два удара подряд по такой цели: случайный взмах по соседу не считается
         _sugCount = 0; _sugFiredMs = ms;
-        TargetSuggested?.Invoke(kind);
+        TargetSuggested?.Invoke(kind, npc.NpcCode);
     }
 
     private bool _dummyLocked;
@@ -810,7 +818,7 @@ public sealed partial class CombatTracker
     }
 
     /// <summary>AionDps: основная цель боя (больше всего урона) — имя, HP, число целей.</summary>
-    public (string Name, bool NameKnown, long Hp, long MaxHp, bool MaxKnown, int Targets)? MainTarget(Guid? segmentId)
+    public (string Name, bool NameKnown, long Hp, long MaxHp, bool MaxKnown, int Targets, int Code, string Kind)? MainTarget(Guid? segmentId)
     {
         lock (_gate)
         {
@@ -822,7 +830,8 @@ public sealed partial class CombatTracker
             if (_entities.TryGetNpc(top, out var npc) && npc.MaxHp > 0)
                 enc.TargetHp[top] = (Math.Max(0, npc.Hp), npc.MaxHp, npc.MaxHpKnown);
             var hp = enc.TargetHp.TryGetValue(top, out var h) ? h : (Hp: -1L, Max: 0L, Known: false);
-            return (name, !name.StartsWith('#'), hp.Hp, hp.Max, hp.Known, enc.DamageByTarget.Count);
+            return (name, !name.StartsWith('#'), hp.Hp, hp.Max, hp.Known, enc.DamageByTarget.Count, npc?.NpcCode ?? 0,
+                npc is null ? "unknown" : npc.IsDummy ? "dummy" : npc.IsBoss && IsDungeonTarget(npc) ? "boss" : "mob");
         }
     }
 
@@ -877,7 +886,7 @@ public sealed partial class CombatTracker
         return new EncounterSnapshot(
             enc.Id, Title(enc), enc.Zone, ToTime(enc.StartMs), enc.ClockMs(nowMs), combatMs, enc.IsActive, enc.Reason,
             enc.TotalDamage, enc.TotalDamage / seconds, boss, rows, MainTargetCode(enc),
-            enc.Attackers.Count + rows.Count(r => !r.IsUnknownSummons && !enc.Attackers.Contains(r.ActorId)));
+            enc.Attackers.Count + rows.Count(r => !r.IsUnknownSummons && !enc.Attackers.Contains(r.ActorId)), enc.CaptureGaps);
     }
 
     private CombatantDetail BuildDetail(Encounter enc, Combatant c, int maxCasts)

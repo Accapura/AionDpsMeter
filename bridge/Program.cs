@@ -19,6 +19,37 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 var dataDir = Path.Combine(AppContext.BaseDirectory, "data");
+if (args is ["--verify-data"])
+{
+    foreach (var (language, dummyName, skillName) in new[]
+    {
+        ("en", "Melee Training Scarecrow", "Basic Attack"),
+        ("ru", "Тренировочное чучело для ближнего боя", "Базовая атака"),
+    })
+    {
+        var catalog = GameData.Load(dataDir, language);
+        for (var code = 2300277; code <= 2300298; code++)
+        {
+            var isBoss = code is 2300282 or 2300283 or 2300284 or 2300290;
+            if (!catalog.Npcs.TryGetValue(code, out var npc) || npc.Name.Length == 0 ||
+                npc.Name != catalog.NpcName(code + 724) || npc.IsBoss != isBoss ||
+                npc.DungeonId != (isBoss ? 600083 : 0))
+            {
+                Console.Error.WriteLine($"Ludra HM data check failed for {language}, NPC {code}");
+                return 1;
+            }
+        }
+        if (!catalog.Npcs.TryGetValue(2400035, out var dummy) || !dummy.IsDummy ||
+            dummy.Name != dummyName || catalog.SkillName(10000) != skillName)
+        {
+            Console.Error.WriteLine($"Game data check failed for {language}");
+            return 1;
+        }
+    }
+    Console.WriteLine("Game data check passed (en, ru)");
+    return 0;
+}
+
 var json = new JsonSerializerOptions
 {
     PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -85,7 +116,7 @@ void EmitSelf()
     Emit(new { t = "self", name = tracker.SelfName, serverId = sid, server = sid != 0 ? data.ServerName(sid) : null });
 }
 tracker.SelfIdentified += _ => EmitSelf();
-tracker.TargetSuggested += k => Emit(new { t = "tgt", kind = k });
+tracker.TargetSuggested += (kind, code) => Emit(new { t = "tgt", kind, code, name = code > 0 ? data.NpcName(code) : null });
 tracker.BossNoticed += n =>
 {
     if (n.MapId != 0)
@@ -232,6 +263,7 @@ tracker.EncounterFinished += rec =>
         total = s.TotalDamage,
         partyDps = Math.Round(s.PartyDps),
         partial = s.MostDamageUnsent,
+        captureGaps = s.CaptureGaps,
         server = tracker.SelfServerId != 0 ? data.ServerName(tracker.SelfServerId) : null,
         players = s.Combatants.Where(c => !c.IsUnknownSummons && c.Damage > 0).OrderByDescending(c => c.Damage).Select(c => new
         {
@@ -276,6 +308,7 @@ void StartCapture()
     {
         var c = new LiveCapture(data, new LiveCaptureOptions());
         c.EventDecoded += tracker.Process;
+        c.Pipeline.StreamGap += tracker.NoteStreamGap;
         // пинг по своим навыкам (работает и через ускорители/VPN)
         c.StatusChanged += st => Emit(new { t = "status", state = st.State.ToString(), msg = Ru(st) });
         c.Start();
@@ -378,7 +411,7 @@ while (running)
             fighting = s.Fighting,
             partial = s.MostDamageUnsent,
             boss = s.Boss is { } b ? new { name = b.Name, hp = b.Hp, maxHp = b.MaxHp } : null,
-            target = tracker.MainTarget(null) is { } mt ? new { name = mt.NameKnown ? mt.Name : null, hp = mt.Hp, maxHp = mt.MaxHp, maxKnown = mt.MaxKnown, count = mt.Targets } : null,
+            target = mtk is { } mt ? new { code = mt.Code, kind = mt.Kind, name = mt.NameKnown ? mt.Name : null, hp = mt.Hp, maxHp = mt.MaxHp, maxKnown = mt.MaxKnown, count = mt.Targets } : null,
             players = s.Combatants
                 .Where(c => !c.IsUnknownSummons)
                 .OrderByDescending(c => c.Damage)

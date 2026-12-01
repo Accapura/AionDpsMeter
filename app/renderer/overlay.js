@@ -78,7 +78,7 @@ function empty() {
   const wait = S.mode === 'boss' ? 'Ждём босса подземелья' : S.mode === 'dummy' ? 'Ударьте по манекену' : 'Ждём боя';
   const msg = String(status.msg || '').split(' · ')[0];
   const noSelf = status.state === 'Capturing' && status.selfKnown === false && Date.now() - (status.since || Date.now()) > 30000;
-  const text = bad ? msg : noSelf ? 'Перезайдите на персонажа: счётчик пока не видит вас' : (status.state === 'Capturing' ? wait : (msg || wait));
+  const text = bad ? (msg || 'Чтение не запущено') : noSelf ? 'Перезайдите на персонажа: счётчик пока не видит вас' : (status.state === 'Capturing' ? (status.selfKnown === false ? 'Определяем персонажа…' : wait) : (msg || 'Ждём игру'));
   return `<div class="empty"><div>${esc(text)}</div>${bad ? '<button type="button" class="primary" data-a="conn">Подробнее</button>' : ''}</div>`;
 }
 
@@ -117,6 +117,7 @@ function render() {
     const b = body.querySelector('[data-a]');
     if (b) b.onclick = () => api.open('main', 'connect');
     $('stats').textContent = '';
+    if (typeof translate === 'function') translate(body, S.lang);
     return;
   }
   const ps = snap.players, top = ps[0].dmg || 1;
@@ -269,22 +270,33 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 window.addEventListener('blur', closeMenu);
 document.addEventListener('contextmenu', e => {
   const r = e.target.closest && e.target.closest('.row[data-nick], .me1[data-nick], .ai[data-nick]');
-  if (!r) return;
   e.preventDefault();
   closeMenu();
-  const nick = r.dataset.nick || '', known = nick && !nick.startsWith('#');
+  const nick = r?.dataset.nick || '', known = nick && !nick.startsWith('#');
   const m = document.createElement('div');
   m.className = 'pmenu';
-  m.innerHTML = `<div class="pm-h" data-notr>${esc(nick)}</div>
+  m.innerHTML = (r ? `<div class="pm-h" data-notr>${esc(nick)}</div>
     <button type="button" data-a="copy"${known ? '' : ' disabled'}>${known ? 'Скопировать ник' : 'Ник пока неизвестен'}</button>
-    <button type="button" data-a="skills"${r.dataset.id ? '' : ' disabled'}>Разбивка по навыкам</button>`;
+    <button type="button" data-a="skills"${r.dataset.id ? '' : ' disabled'}>Разбивка по навыкам</button>` : '') +
+    '<button type="button" data-a="diag">Скопировать диагностику</button>';
+  if (typeof translate === 'function') translate(m, S?.lang);
   document.body.appendChild(m);
   const x = Math.min(e.clientX, innerWidth - m.offsetWidth - 4), y = Math.min(e.clientY, innerHeight - m.offsetHeight - 4);
   m.style.left = Math.max(2, x) + 'px'; m.style.top = Math.max(2, y) + 'px';
-  m.onclick = ev => {
+  m.onclick = async ev => {
     const a = ev.target.closest('button[data-a]');
     if (!a || a.disabled) return;
-    if (a.dataset.a === 'copy') { api.copy(nick); a.textContent = 'Скопировано ✓'; setTimeout(closeMenu, 700); }
+    if (a.dataset.a === 'diag') {
+      a.disabled = true;
+      try {
+        await api.copyDiag();
+        if (pmenu === m) closeMenu();
+      } catch {
+        a.textContent = typeof tr === 'function' ? tr('Не удалось скопировать диагностику', S?.lang) : 'Не удалось скопировать диагностику';
+        a.disabled = false;
+      }
+    }
+    else if (a.dataset.a === 'copy') { api.copy(nick); a.textContent = 'Скопировано ✓'; setTimeout(closeMenu, 700); }
     else { api.open('breakdown', +r.dataset.id); closeMenu(); }
   };
   pmenu = m;

@@ -153,6 +153,7 @@ public sealed class Encounter
     public required long StartMs { get; init; }
     public long LastDamageMs { get; set; }
     public long EndMs { get; set; }
+    public int CaptureGaps { get; set; }
     public bool IsActive => Reason == EncounterEndReason.None;
     public EncounterEndReason Reason { get; set; }
     public string? Zone { get; set; }

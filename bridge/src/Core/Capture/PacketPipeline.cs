@@ -47,6 +47,7 @@ public sealed class PacketPipeline
     public long LastGameDataMs { get; private set; }
 
     public event Action<FlowKey>? FlowLocked;
+    public event Action? StreamGap;
 
     /// <summary>AionDps: поток признан игровым (сервер → клиент).</summary>
     public bool IsGameFlow(FlowKey key) => _flows.TryGetValue(key, out var f) && f.IsGame;
@@ -112,6 +113,7 @@ public sealed class PacketPipeline
         flow.Reassembler = new TcpReassembler(d => decoder.Feed(d.Span), () =>
         {
             Gaps++;
+            StreamGap?.Invoke();
             decoder.Reset();
         });
         flow.Reassembler.Start(first.Seq);

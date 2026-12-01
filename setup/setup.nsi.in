@@ -20,7 +20,7 @@ RequestExecutionLevel user
 Name "${APP}"
 Caption "${APP} ${VER}"
 UninstallCaption "${APP}"
-OutFile "AionDpsMeter v${VER}.exe"
+OutFile "AionDpsMeter.v${VER}.exe"
 Icon "icon.ico"
 UninstallIcon "icon.ico"
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
@@ -677,6 +677,14 @@ Function ${UN}OnRepo
   Pop $0
   ExecShell "open" "${REPO}"
 FunctionEnd
+; акула → репозиторий (на всех страницах, кроме главной: там она создаётся вместе с остальными кнопками)
+Function ${UN}Shark
+  ${If} $L == "en"
+    !insertmacro IBTN "${UN}" 7 @SHX_EN@ @SHY_EN@ @SHW_EN@ @SHH_EN@ shark_$L ${UN}OnRepo
+  ${Else}
+    !insertmacro IBTN "${UN}" 7 @SHX_RU@ @SHY_RU@ @SHW_RU@ @SHH_RU@ shark_$L ${UN}OnRepo
+  ${EndIf}
+FunctionEnd
 
 ; Закрыть запущенную программу (и модуль чтения), чтобы файлы можно было заменить или удалить.
 Function ${UN}CloseApp
@@ -984,6 +992,7 @@ Function PgEula
   ${EndIf}
   Call PageBase
   Call WinBtns
+  Call Shark
   !insertmacro IBTN "" 1 560 608 180 52 eagree_$L OnNext
   !insertmacro IBTN "" 2 400 608 150 52 ecancel_$L OnCancel
   !insertmacro IBTN "" 3 40 608 130 52 eback_$L OnBack
@@ -1081,9 +1090,10 @@ Function DoInstall
   IfErrors done
   SetOverwrite try
 @FILES@
+  IfErrors done
   Call JoinExe
   IfErrors done
-  ; Electron prefers the legacy ASAR over the unpacked application.
+  ; Electron prefers the legacy ASAR over the new resources/app directory.
   ${If} ${FileExists} "$INSTDIR\resources\app.asar"
     Delete "$INSTDIR\resources\app.asar"
     IfErrors done
@@ -1136,6 +1146,7 @@ Function PgDone
   StrCpy $View 0
   ${If} $Fail == 1
     Call WinBtns
+    Call Shark
     !insertmacro IBTN "" 1 560 608 180 52 failclose_$L OnFinish
     StrCpy $R1 "fail_$L"
     Call ShowPage
@@ -1147,6 +1158,7 @@ Function PgDone
 FunctionEnd
 Function BuildDone
   Call WinBtns
+  Call Shark
   ${If} $Net == 1
   ${AndIf} $Pcap == 1
     !insertmacro IBTN "" 1 400 546 340 76 launch_$L OnLaunch
@@ -1172,8 +1184,8 @@ FunctionEnd
 Function OnCompGo
   Pop $0
   ; готовим папку обмена и запускаем скрытый PowerShell-скрипт
-  RMDir /r "$TEMP\dpscomp"
-  CreateDirectory "$TEMP\dpscomp"
+  RMDir /r "$PLUGINSDIR\dpscomp"
+  CreateDirectory "$PLUGINSDIR\dpscomp"
   StrCpy $R2 0
   StrCpy $R3 0
   ${If} $Net == 0
@@ -1182,7 +1194,7 @@ Function OnCompGo
   ${If} $Pcap == 0
     StrCpy $R3 1
   ${EndIf}
-  ExecShell "open" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\comp.ps1" -Dir "$TEMP\dpscomp" -Net $R2 -Pcap $R3' SW_HIDE
+  ExecShell "open" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\comp.ps1" -Dir "$PLUGINSDIR\dpscomp" -Net $R2 -Pcap $R3' SW_HIDE
   StrCpy $View 1
   StrCpy $CSp 0
   StrCpy $CDone 0
@@ -1201,6 +1213,7 @@ Function RebuildComp
 FunctionEnd
 Function BuildComp
   Call WinBtns
+  Call Shark
   !insertmacro IBTN "" 1 290 600 200 48 ccancel_$L OnCompCancel
   ; значки, подписи, проценты и полосы двух строк
   !insertmacro SCALE 108 294 592 10
@@ -1371,7 +1384,7 @@ Function CompTick
   IntOp $CSp $CSp + 1
   StrCpy $R8 0
   StrCpy $R9 1
-  StrCpy $0 "$TEMP\dpscomp\net.txt"
+  StrCpy $0 "$PLUGINSDIR\dpscomp\net.txt"
   Call ReadRow
   ${If} $1 == ""
     StrCpy $1 "wait"
@@ -1380,14 +1393,14 @@ Function CompTick
   Call PaintRow
   StrCpy $R9 2
   StrCpy $R8 1
-  StrCpy $0 "$TEMP\dpscomp\pcap.txt"
+  StrCpy $0 "$PLUGINSDIR\dpscomp\pcap.txt"
   Call ReadRow
   ${If} $1 == ""
     StrCpy $1 "wait"
   ${EndIf}
   Call PaintRow
   ; всё сделано?
-  ${If} ${FileExists} "$TEMP\dpscomp\done.txt"
+  ${If} ${FileExists} "$PLUGINSDIR\dpscomp\done.txt"
     IntOp $CDone $CDone + 1
     ; ~0,9 с на то, чтобы увидеть итог, затем возвращаемся на экран итога уже с обновлёнными галочками
     ${If} $CDone >= 6
@@ -1411,7 +1424,7 @@ FunctionEnd
 Function OnCompCancel
   Pop $0
   ; просим скрипт остановиться и возвращаемся на экран итога
-  FileOpen $1 "$TEMP\dpscomp\cancel.flag" w
+  FileOpen $1 "$PLUGINSDIR\dpscomp\cancel.flag" w
   FileClose $1
   Call BackToDone
 FunctionEnd
@@ -1441,6 +1454,7 @@ Function un.PgConfirm
   ${NSD_AddStyle} $0 0x8000
   !insertmacro POS $0 58 238 664 26
   Call un.WinBtns
+  Call un.Shark
   !insertmacro TOGGLE "un." 1 40 300 wipe_$L un.OnWipe
   Call un.PaintWipe
   !insertmacro IBTN "un." 1 560 608 180 52 uninst_$L un.OnNext
@@ -1483,6 +1497,7 @@ SectionEnd
 Function un.PgDone
   Call un.PageBase
   Call un.WinBtns
+  Call un.Shark
   !insertmacro IBTN "un." 1 560 608 180 52 unclose_$L un.OnFinish
   StrCpy $R1 "undone_$L"
   Call un.ShowPage

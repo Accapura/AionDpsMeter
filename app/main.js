@@ -20,6 +20,7 @@ app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256');
 
 const ROOT = __dirname;
 const PKG = require('./package.json');
+const newer = (a, b) => { const x = String(a).split('-')[0].split('.').map(Number), y = String(b).split('-')[0].split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const APP_VERSION = PKG.version; // версия этой копии программы (у лёгкого обновления — своя)
 const SHELL = PKG.shell || '';   // «оболочка»: Electron и модуль чтения, с которыми совместимо лёгкое обновление
 const ASSETS = path.join(ROOT, 'assets');
@@ -209,7 +210,7 @@ function patchSettings(patch) {
   if ('ovView' in patch) applyOverlayView();
   if ('clickThrough' in patch) applyClickThrough();
   if ('autoHide' in patch) applyOverlayVisibility();
-  if ('autoStart' in patch) { try { app.setLoginItemSettings({ openAtLogin: !!settings.autoStart, args: ['--hidden'] }); } catch { /* не критично */ } }
+  if ('autoStart' in patch && !APP_VERSION.includes('-beta.')) { try { app.setLoginItemSettings({ openAtLogin: !!settings.autoStart, args: ['--hidden'] }); } catch { /* не критично */ } }
   if ('discordRpc' in patch) rpc.update();
   if ('lang' in patch) { bridge.send('lang ' + settings.lang); buildTray(); broadcastSchedule(); }
   if (patch.hotkeys) registerHotkeys();
@@ -369,6 +370,7 @@ function toggleOverlay() {
 // ---------------------------------------------------------------- мост чтения трафика
 const BRIDGE_DIR = () => global.__aionBoot?.bridge || (app.isPackaged ? path.join(process.resourcesPath, 'bridge') : path.join(ROOT, '..', 'bridge-out'));
 let lastSnap = null;
+let lastModeSwitch = null;
 // Фазы босса: одно уведомление на каждый порог 75 / 50 / 25 % за бой. Пороги, уже пройденные до того, как мы увидели босса, молчат.
 const phase = { boss: '', done: new Set(), min: 1 };
 function checkPhases(s) {
@@ -416,18 +418,25 @@ const bridge = {
     const dll = path.join(dir, 'AionDpsBridge.dll');
     if (!fs.existsSync(dll)) { setStatus({ state: 'error', msg: 'Не найден модуль чтения (AionDpsBridge.dll)' }); return; }
     selfKnown = false;
+    lastModeSwitch = null;
     selfSince = Date.now();
     setStatus({ state: 'starting', msg: 'Запуск чтения трафика…', selfKnown: false, since: selfSince });
     let errText = '';
+    let missingNpcap = false;
     const p = spawn('dotnet', [dll, '--host', String(process.pid)], { cwd: dir, windowsHide: true });
     this.proc = p;
     if (settings.lang === 'en') this.send('lang en');
-    p.on('error', e => setStatus({ state: 'no-dotnet', msg: e.code === 'ENOENT' ? 'Нужен .NET 10 Runtime' : 'Reader module: ' + e.message }));
+    p.on('error', e => {
+      if (this.proc !== p) return;
+      this.proc = null;
+      setStatus({ state: 'no-dotnet', msg: e.code === 'ENOENT' ? 'Нужен .NET 10 Runtime' : 'Reader module: ' + e.message });
+    });
     p.stderr.on('data', d => { errText += d; logLine('bridge: ' + String(d).trim().slice(0, 500)); });
-    p.on('exit', code => {
+    p.on('close', code => {
       if (this.proc !== p) return;
       lastPing = -1; lastPingEst = false; lastPingDbg = null; { const ov = wins.overlay; if (ov && !ov.isDestroyed()) ov.webContents.send('ping', { ms: -1, est: false, dbg: null }); }
       this.proc = null;
+      if (missingNpcap) return;
       if (/install or update \.NET|framework.*not found|Microsoft\.NETCore\.App/i.test(errText)) setStatus({ state: 'no-dotnet', msg: 'Нужен .NET 10 Runtime' });
       else setStatus({ state: 'error', msg: 'Модуль чтения остановился (код ' + code + ')' });
     });
@@ -457,7 +466,12 @@ const bridge = {
         if (Object.keys(patch).length) { patchSettings(patch); broadcastSchedule(); }
       }
       else if (m.t === 'diag') { lastDiag = m; diagWait?.(m); }
-      else if (m.t === 'tgt') { if (settings.autoMode !== false && ['dummy', 'boss', 'mob'].includes(m.kind) && m.kind !== settings.mode) setMode(m.kind); }
+      else if (m.t === 'tgt') {
+        if (settings.autoMode !== false && ['dummy', 'boss', 'mob'].includes(m.kind) && m.kind !== settings.mode) {
+          lastModeSwitch = { from: settings.mode, to: m.kind, code: m.code, name: m.name };
+          setMode(m.kind);
+        }
+      }
       else if (m.t === 'fg') { fgState = m.state; applyOverlayVisibility(); watchGameExit(); }
       else if (m.t === 'fieldbosses') onFieldBosses(m);
       else if (m.t === 'detail') broadcast('detail', m);
@@ -465,7 +479,7 @@ const bridge = {
       else if (m.t === 'death') addDeath(m);
       else if (m.t === 'timer') { lastTimer = m.none ? null : { kind: m.kind | 0, startMs: +m.startMs, endMs: +m.endMs }; const ov = wins.overlay; if (ov && !ov.isDestroyed()) ov.webContents.send('timer', lastTimer); }
       else if (m.t === 'ping') onPing(m);
-      else if (m.t === 'status') { setStatus({ state: m.state, msg: m.msg }); logLine('status: ' + m.state + ' · ' + m.msg); }
+      else if (m.t === 'status') { missingNpcap = m.state === 'no-npcap'; setStatus({ state: m.state, msg: m.msg }); logLine('status: ' + m.state + ' · ' + m.msg); }
       else if (m.t === 'boss') { bossLog.unshift({ ...m, at: Date.now() }); bossLog.length = Math.min(bossLog.length, 40); broadcast('boss-log', bossLog); }
     });
     this.setMode(settings.mode);
@@ -668,7 +682,7 @@ async function updateFeed(manual) {
     patchSettings({ seenFeedIds: feed.events.map(e => e.id) });
   }
   broadcastSchedule();
-  checkUpdate();
+  if (!APP_VERSION.includes('-beta.')) checkUpdate();
   if (manual) return feedState;
 }
 
@@ -869,7 +883,7 @@ function registerHotkeys() {
 ipcMain.on('hotkeys-pause', (_e, on) => { if (on) globalShortcut.unregisterAll(); else registerHotkeys(); });
 
 // ---------------------------------------------------------------- IPC
-ipcMain.handle('get-state', () => ({ sys: lastSys, settings, status, snap: lastSnap, timer: lastTimer, bossLog, version: APP_VERSION, ping: lastPing, pingEst: lastPingEst, pingDbg: lastPingDbg, records: records(), whatsNew: whatsNew(), update: updateInfo(), rpcAvailable: !!DISCORD_APP_ID }));
+ipcMain.handle('get-state', () => ({ sys: lastSys, settings, status, snap: lastSnap, timer: lastTimer, bossLog, version: APP_VERSION, ping: lastPing, pingEst: lastPingEst, pingDbg: lastPingDbg, records: records(), whatsNew: whatsNew(), changelog: CHANGELOG, update: updateInfo(), rpcAvailable: !!DISCORD_APP_ID }));
 ipcMain.handle('schedule-data', () => scheduleData());
 ipcMain.handle('fights', () => loadFights());
 ipcMain.handle('deaths', () => loadDeaths());
@@ -1402,11 +1416,11 @@ async function webhookSend(url, payload, png) {
 
 // ---------------------------------------------------------------- «Что нового»
 // Список изменений встроен в программу (data/changelog.json) и показывается один раз после обновления.
+const CHANGELOG = (readJson(path.join(ROOT, 'data', 'changelog.json')) || []).filter(v => !newer(v.version, APP_VERSION));
 function whatsNew() {
   if (firstRun || settings.whatsNewSeen === APP_VERSION) return null;
-  const log = readJson(path.join(ROOT, 'data', 'changelog.json')) || [];
   const from = settings.whatsNewFrom || settings.whatsNewSeen || '';
-  const list = log.filter(v => newer(v.version, from || '0.0.0') && !newer(v.version, APP_VERSION));
+  const list = CHANGELOG.filter(v => newer(v.version, from || '0.0.0'));
   if (!settings.whatsNewSeen && !settings.whatsNewFrom) return list.length ? { version: APP_VERSION, list: list.slice(0, 1) } : null;
   return list.length ? { version: APP_VERSION, list } : null;
 }
@@ -1424,6 +1438,39 @@ function askDiag() {
   });
 }
 ipcMain.handle('diag', () => askDiag().then(d => d && !d.none ? { ...d, selfKnown, selfWaitMs: Date.now() - selfSince } : d));
+ipcMain.handle('copy-capture-diagnostics', () => {
+  const reasons = {
+    'no-dotnet': 'Unable to start .NET 10 Runtime',
+    'no-npcap': 'Npcap missing',
+    Error: 'Capture failed',
+    error: 'Reader stopped or unavailable',
+    disabled: 'Capture disabled',
+  };
+  const lines = [
+    'Aion DPS Meter ' + APP_VERSION,
+    'Capture status: ' + status.state,
+    'Character recognised: ' + (selfKnown ? 'yes' : 'no'),
+  ];
+  if (Object.hasOwn(reasons, status.state)) lines.push('Reason: ' + reasons[status.state]);
+  const exitCode = status.state === 'error' && /\(код (-?\d+)\)$/.exec(status.msg || '');
+  if (exitCode) lines.push('Reader exit code: ' + exitCode[1]);
+  const counters = { packets: 'Packets seen', events: 'Game events', dropped: 'Dropped packets', gaps: 'Stream gaps' };
+  for (const [key, label] of Object.entries(counters)) {
+    if (Number.isFinite(lastDiag?.[key])) lines.push(label + ': ' + lastDiag[key]);
+  }
+  const target = lastSnap?.target;
+  lines.push('Overlay mode: ' + settings.mode);
+  if (target) {
+    const name = target.code > 0 ? target.name : null;
+    lines.push('Target: ' + [target.code || 'unknown ID', name, target.kind].filter(Boolean).join(' · '));
+  }
+  if (lastModeSwitch) {
+    const { from, to, code, name } = lastModeSwitch;
+    const trigger = code > 0 ? [code, name].filter(Boolean).join(' · ') : 'unknown NPC';
+    lines.push('Last auto-switch: ' + from + ' → ' + to + ' (hit ' + trigger + ')');
+  }
+  clipboard.writeText(lines.join('\n'));
+});
 function diagLines(d, mask) {
   if (!d || d.none) return ['Capture is not running'];
   const ip = x => (mask && x ? String(x).replace(/\d{1,3}(\.\d{1,3}){3}/g, '•.•.•.•') : x);
@@ -1503,7 +1550,6 @@ async function saveReport() {
 // и подхватываются загрузчиком boot.js при перезапуске — папка установки не трогается, где бы она ни была.
 // Если новая версия требует другой «оболочки» (Electron), скачивается установщик и ставится тихо в текущую папку.
 // Всё скачивается с докачкой при обрыве и проверяется по SHA-256.
-const newer = (a, b) => { const x = String(a).split('-')[0].split('.').map(Number), y = String(b).split('-')[0].split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const UPDATE_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(github\.com|githubusercontent\.com)\//;
 const UPD_DIR = () => path.join(app.getPath('userData'), 'updates');
 const updater = { state: 'idle', progress: 0, error: '' };
@@ -1511,13 +1557,16 @@ function updatePlan() {
   const a = feed?.app;
   if (!a || !a.version || !newer(a.version, APP_VERSION)) return null;
   const p = a.patch;
-  if (p && p.url && UPDATE_HOSTS.test(p.url) && p.shell === SHELL) return { kind: 'patch', version: a.version, url: p.url, sha256: p.sha256, size: p.size || 0 };
-  if (a.url && UPDATE_HOSTS.test(a.url) && app.isPackaged) return { kind: 'full', version: a.version, url: a.url, sha256: a.sha256, size: a.size || 0 };
+  const valid = asset => asset?.url && UPDATE_HOSTS.test(asset.url) && /^[a-f0-9]{64}$/i.test(asset.sha256 || '') && Number.isSafeInteger(asset.size) && asset.size > 0;
+  if (valid(p) && p.shell === SHELL) return { kind: 'patch', version: a.version, url: p.url, sha256: p.sha256, size: p.size || 0 };
+  if (valid(a) && app.isPackaged) return { kind: 'full', version: a.version, url: a.url, sha256: a.sha256, size: a.size || 0 };
   return null;
 }
 function updateInfo() {
   const plan = updatePlan(), a = feed?.app;
-  return { current: APP_VERSION, available: !!plan, version: plan ? plan.version : null, kind: plan?.kind || null, notes: plan ? a.notes || '' : '', size: plan?.size || 0, state: updater.state, progress: updater.progress, error: updater.error, checkedAt: feedState.checkedAt };
+  const date = feed?.releaseDates?.[APP_VERSION];
+  const publishedOn = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) ? date : null;
+  return { current: APP_VERSION, publishedOn, available: !!plan, version: plan ? plan.version : null, kind: plan?.kind || null, notes: plan ? a.notes || '' : '', size: plan?.size || 0, state: updater.state, progress: updater.progress, error: updater.error, checkedAt: feedState.checkedAt };
 }
 const MB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', settings.lang === 'en' ? '.' : ',') + ' ' + T('МБ');
 // Уведомление об обновлении — в стиле приложения, с кнопками и полосой загрузки.
@@ -1631,7 +1680,9 @@ function applyPatch(gzFile, version) {
     fs.mkdirSync(out, { recursive: true });
     for (const f of ['AionDpsBridge.dll', 'AionDpsBridge.runtimeconfig.json']) fs.writeFileSync(path.join(out, f), fs.readFileSync(path.join(src, f)));
   }
-  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify({ version, file: name, bridge: bridgeName, shell: SHELL }));
+  const statePath = path.join(dir, 'state.json');
+  fs.writeFileSync(statePath + '.tmp', JSON.stringify({ version, file: name, bridge: bridgeName, shell: SHELL }));
+  fs.renameSync(statePath + '.tmp', statePath);
   // старые пакеты (кроме запущенного сейчас) больше не нужны
   const running = global.__aionBoot?.version;
   process.noAsar = true;
@@ -1661,7 +1712,11 @@ updater.download = async function () {
     } else {
       // Установщик ставит новую версию в ту же папку, где программа сейчас (даже если её перенесли), и запускает её.
       const dir = path.dirname(process.execPath);
-      spawn(file, ['/S', '/D=' + dir], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true, argv0: `"${file}"` }).unref();
+      await new Promise((resolve, reject) => {
+        const installer = spawn(file, ['/S', '/D=' + dir], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true, argv0: `"${file}"` });
+        installer.once('error', reject);
+        installer.once('spawn', () => { installer.unref(); resolve(); });
+      });
       setTimeout(() => app.quit(), 600);
     }
   } catch (e) {

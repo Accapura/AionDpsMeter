@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('api', {
   whatsNewSeen: () => ipcRenderer.send('whats-new-seen'),
   report: () => ipcRenderer.invoke('report'),
   diag: () => ipcRenderer.invoke('diag'),
+  copyDiag: () => ipcRenderer.invoke('copy-capture-diagnostics'),
   webhookTest: url => ipcRenderer.invoke('webhook-test', url),
   detail: (id, casts) => ipcRenderer.send('detail', id, !!casts),
   resets: () => ipcRenderer.invoke('resets'),
