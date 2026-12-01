@@ -1083,6 +1083,11 @@ Function DoInstall
 @FILES@
   Call JoinExe
   IfErrors done
+  ; Electron prefers the legacy ASAR over the unpacked application.
+  ${If} ${FileExists} "$INSTDIR\resources\app.asar"
+    Delete "$INSTDIR\resources\app.asar"
+    IfErrors done
+  ${EndIf}
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   ; ярлыки
   CreateShortCut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 "" "" "${APP}"
