@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "updated": "2026-11-09",
+  "version": 5,
+  "updated": "2026-12-01",
   "note": "Расписание AION 2 Global. Часы сервера Global — GMT+9; в программе время показывается по вашим местным часам.",
   "serverTz": {
     "default": "Asia/Seoul"
@@ -136,16 +136,10 @@
     }
   ],
   "app": {
-    "version": "1.3.5",
-    "url": "https://github.com/Accapura/AionDpsMeter/releases/download/v1.3.5/AionDpsMeter.v1.3.5.exe",
-    "sha256": "4778133240c53688b1b872521ff83bfce8a4c8f7214e4834d3702c1dcbca7bc8",
-    "size": 113134102,
-    "notes": "• Оверлей сам переключает режим на цель, которую вы бьёте (манекен, моб, босс)\n• Подсказка «Перезайдите на персонажа», если счётчик запущен посреди игры\n• Урон мульти-ударов в таблице навыков и колонка «Полученный урон» в оверлее\n• Пинг: джиттер; жрец: верный счёт «Небесного приговора»; акула на всех экранах установщика",
-    "patch": {
-      "url": "https://raw.githubusercontent.com/Accapura/AionDpsMeter/main/updates/AionDpsMeter-patch-1.3.5.gz",
-      "sha256": "2e2c9f3ce6acbdf7f354fb00343e58323dea7881aca63cca7dedb76418f3dd82",
-      "size": 1734817,
-      "shell": "e33-net10"
-    }
+    "version": "1.3.6",
+    "url": "https://github.com/Accapura/AionDpsMeter/releases/download/v1.3.6/AionDpsMeter.v1.3.6.exe",
+    "sha256": "776fadb5a07c3eaf27010cb6e6412f92b3998f9e3122349ed3d01ca737941c70",
+    "size": 108244029,
+    "notes": "• Новый установщик с акулой, проверкой .NET 10 и Npcap\n• Статус захвата и копирование диагностики из оверлея\n• Пометка о неполных данных в истории боёв\n• Исправлено распознавание манекенов, добавлены цели Ludra HM\n• Официальные цвета редкости экипировки"
   }
 }
