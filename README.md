@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/hero-ru.png" alt="Aion DPS Meter" width="100%">
+<img src="app/assets/icon.png" alt="Aion DPS Meter" width="100">
 
 # Aion DPS Meter
 
@@ -18,6 +18,14 @@
 
 ---
 
+## Что нового в 1.3.6
+
+- **Новый установщик.** Фиолетово-золотое оформление со знаком акулы и подписью Accapura. Мастер проверяет .NET 10 Runtime и Npcap и показывает прогресс установки недостающих компонентов.
+- **Статус захвата.** Оверлей показывает, ждёт ли счётчик игру, определяет ли персонажа или уже ждёт начала боя. Отчёт можно скопировать правой кнопкой мыши из оверлея. В нём есть режим, тип цели, её ID и имя, если они известны, и последнее автопереключение.
+- **История боёв.** Если во время боя обнаружены пропуски в сетевом потоке, в списке и деталях боя появляется пометка «Неполные данные» с числом пропусков.
+- **Справочники игры.** Исправлена загрузка встроенных имён NPC и навыков в Windows-сборке. Тренировочное чучело для ближнего боя снова отображается по имени и распознаётся как манекен. Добавлены 22 записи Ludra HM, включая четырёх боссов.
+- **Персонажи.** Цвета редкости экипировки взяты из тёмной темы официального сайта AION 2. Боевая сила и уровень предметов используют цвета официального профиля.
+
 ## ✨ Возможности
 
 | | |
@@ -32,7 +40,7 @@
 | 💬 **Поделиться боем** | Картинка-итог, строка в игровой чат (`Ctrl+Shift+T`) и отправка в Discord-канал гильдии одной кнопкой; статус «Бой с боссом» в профиле Discord. |
 | 📅 **Расписание и «Дела»** | Ивенты, разломы и мировые боссы по времени сервера, напоминания, свои ивенты, таймеры полевых боссов из игры. Чек-лист ежедневных и недельных дел, который сбрасывается сам. |
 | 🎥 **Режим стримера** | Ники игроков заменяются на «Игрок NN» в оверлее и приложении (`Ctrl+Shift+H`). |
-| ⚡ **Лёгкие обновления** | Новые версии (~1,5 МБ) скачиваются и ставятся сами за пару секунд. Запуск вместе с Windows — по желанию. |
+| ⚡ **Лёгкие обновления** | Обновление можно запустить из приложения. Запуск вместе с Windows включается отдельно. |
 | 🔔 **Уведомления** | Исчезают сами через 8 секунд (3–30 в настройках); у каждого вида — свой переключатель и звук, 6 новых мягких звуков и 10 оформлений на выбор. |
 | 🎨 **Оформление** | 15 цветных тем, форма углов (закруглённые или квадратные), положение меню и кнопок оверлея, 14 видов списка урона (три компактных — только ваш DPS) и кнопка «Только урон» (`Ctrl+Shift+U`). Темы «Чёрное пламя» и «Зомби» с живыми эффектами, которые можно выключить. 10 стилей уведомлений, русский и английский язык. Карточка итога рисуется в цветах темы. |
 | 🔊 **Звуки событий** | Личный рекорд, смерть, смена фазы, убийство босса и начало боя — каждому свой звук и громкость; отключаются в режиме стримера. |
@@ -55,37 +63,19 @@
 
 <p align="center"><img src="docs/screenshots/ru-zombie.png" alt="Тема «Зомби»: качающаяся толпа и зелёная молния по рамке окна, оверлея и уведомлений" width="100%"><br><sub><b>Тема «Зомби»: качающаяся толпа и зелёная молния по рамке окна, оверлея и уведомлений</b></sub></p>
 
-<p align="center"><img src="docs/screenshots/ru-installer.png" alt="Установщик" width="70%"><br><sub><b>Установщик</b> в стиле программы</sub></p>
+<p align="center"><img src="docs/screenshots/ru-installer-1.3.6.jpg" alt="Главный экран установщика 1.3.6 с акулой и статусами компонентов" width="70%"><br><sub>Главный экран нового установщика</sub></p>
 
 ## 📥 Установка
 
-<p align="center">
-<a href="https://github.com/Accapura/AionDpsMeter/releases/latest"><img src="https://img.shields.io/badge/скачать_установщик-ffc66b?style=for-the-badge&logo=windows&logoColor=1d1536" alt="Скачать установщик"></a>
-</p>
+[Скачать установщик на GitHub](https://github.com/Accapura/AionDpsMeter/releases/latest)
 
-<table>
-<tr>
-<td width="64" align="center"><h2>1</h2></td>
-<td><b>Скачайте и запустите установщик</b><br>Файл <code>AionDpsMeter.vX.Y.Z.exe</code> — на странице <a href="https://github.com/Accapura/AionDpsMeter/releases/latest">Releases</a>. Выберите язык, примите соглашение и папку: программа появится в меню «Пуск».</td>
-</tr>
-<tr>
-<td align="center"><h2>2</h2></td>
-<td><b>Поставьте два компонента для чтения боя</b><br>Установщик сам их проверит и даст ссылки. Npcap — с настройками по умолчанию.<br><br>
-<a href="https://npcap.com/#download"><img src="https://img.shields.io/badge/Npcap-драйвер_захвата_трафика-5b8def?style=flat-square" alt="Npcap"></a>
-<a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="https://img.shields.io/badge/.NET_10_Runtime-x64-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10 Runtime"></a></td>
-</tr>
-<tr>
-<td align="center"><h2>3</h2></td>
-<td><b>Запускайте до входа в подземелье</b><br>Имена игроков игра присылает на экране загрузки — если программа уже запущена, ники будут в оверлее с первой секунды.</td>
-</tr>
-<tr>
-<td align="center"><h2>4</h2></td>
-<td><b>Дальше всё само</b><br>Когда выйдет новая версия, появится уведомление «Доступно обновление» — нажмите <b>«Обновить сейчас»</b>. Настройки и история боёв сохраняются.</td>
-</tr>
-</table>
+1. Скачайте **`AionDpsMeter.v1.3.6.exe`** в разделе **Assets** на странице релиза. Выберите язык и папку, затем нажмите «Установить».
+2. Если мастер обнаружит, что нужен **.NET 10 Runtime** или **Npcap**, нажмите «Скачать и установить компоненты». Подтвердите запрос Windows, если он появится. Для Npcap откроется официальный установщик. Оставьте его настройки по умолчанию.
+3. Запустите Aion DPS Meter из меню «Пуск» до входа на персонажа. Если игра уже открыта и оверлей просит перезайти, выйдите к выбору персонажа и войдите снова.
 
-> [!NOTE]
-> **Поддерживаемые клиенты:** AION 2 Global · Steam и AION 2 Global · PURPLE. **Система:** Windows 10 / 11 x64.
+**Система:** Windows 10 или 11 x64. **Поддерживаемые клиенты:** AION 2 Global в Steam и PURPLE.
+
+Ручная установка компонентов · [.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) · [Npcap](https://npcap.com/#download)
 
 ## ⌨️ Горячие клавиши
 
@@ -111,19 +101,29 @@ Aion DPS Meter **только читает** сетевой трафик игр�
 
 ## 🔧 Сборка из исходников
 
-```
-app/      — программа (Electron 33): окна, оверлей, расписание, статистика
-bridge/   — модуль чтения боя (.NET 10): разбор пакетов игры, JSON в stdout
-setup/    — установщик (NSIS) и лёгкие обновления
+Модуль чтения и запуск приложения из исходников. При публикации модуля автоматически запускается проверка встроенных справочников.
+
+```powershell
+Push-Location bridge
+dotnet publish -c Release -o ../bridge-out -p:UseAppHost=false
+Pop-Location
+
+Push-Location app
+npm install
+npm start
+Pop-Location
 ```
 
-```bash
-# модуль чтения
-cd bridge && dotnet publish -c Release -o ../bridge-out -p:UseAppHost=false
-# программа (для запуска из исходников)
-cd app && npm install && npm start
-# установщик: art.py рисует графику, gen.py собирает setup.nsi, затем makensis
-cd setup && python3 art.py <версия> && python3 gen.py <версия> <папка_с_программой> && makensis setup.nsi
+Для сборки установщика нужны NSIS с поддержкой `amd64-unicode`, Python с Pillow и Playwright, а также Chromium. Передайте генератору путь к подготовленной Windows-сборке с `AionDpsMeter.exe`, `resources/app` и `resources/bridge`.
+
+```powershell
+python -m pip install Pillow playwright
+python -m playwright install chromium
+Push-Location setup
+python art2.py 1.3.6
+python gen.py 1.3.6 ../dist/AionDpsMeter-win32-x64
+makensis setup.nsi
+Pop-Location
 ```
 
 ## 🙏 Благодарности и лицензии
@@ -132,6 +132,7 @@ Aion DPS Meter распространяется по лицензии **GNU GPL 
 
 - **AionMeter.Core** — [cyberbadger6969/aion2-dps-meter](https://github.com/cyberbadger6969/aion2-dps-meter) (GPL-3.0) — разбор протокола игры.
 - Таблицы данных игры — [taengu/A2Tools-DPS-Meter](https://github.com/taengu/A2Tools-DPS-Meter) (GPL-3.0); id лечащих навыков и эмблемы классов — [Kuroukihime/AIon2-Dps-Meter](https://github.com/Kuroukihime/AIon2-Dps-Meter) (GPL-3.0). Данные игры AION 2 © NCSOFT.
+- Идентификаторы и классификация целей Ludra HM — [обновление справочника Kuroukihime](https://github.com/Kuroukihime/AIon2-Dps-Meter/commit/127007df66b074e2a4ede1df3ca22bc209607dd7) (GPL-3.0).
 - SharpPcap, PacketDotNet (MIT), Electron (MIT), Chromium, шрифт Manrope (SIL OFL 1.1).
 
 ## 💬 Автор
@@ -141,4 +142,4 @@ Aion DPS Meter распространяется по лицензии **GNU GPL 
 <td><b>Accapura</b><br>Разработка, идеи и поддержка<br>Discord: <b>Accapura</b> · <a href="https://discord.com/users/256419758369538048">написать</a></td>
 </tr></table>
 
-Нашли ошибку? В программе: **«Настройки» → «Отчёт об ошибке»** — пришлите файл автору в Discord или откройте [Issue](https://github.com/Accapura/AionDpsMeter/issues).
+Если счётчик не видит бой, откройте меню оверлея правой кнопкой мыши и нажмите **«Скопировать диагностику»**. Добавьте отчёт и описание проблемы в [Issue](https://github.com/Accapura/AionDpsMeter/issues) или отправьте автору в Discord.
