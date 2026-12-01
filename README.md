@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/assets/icon.png" alt="Aion DPS Meter" width="100">
+<img src="docs/screenshots/release-1.3.6.jpg" alt="Aion DPS Meter 1.3.6 — Accapura" width="100%">
 
 # Aion DPS Meter
 
