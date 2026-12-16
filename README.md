@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/release-1.3.7.jpg" alt="Aion DPS Meter 1.3.7 — Accapura" width="100%">
+<img src="app/assets/icon.png" alt="Значок Aion DPS Meter" width="96">
 
 # Aion DPS Meter
 
@@ -18,12 +18,13 @@
 
 ---
 
-## Что нового в 1.3.7
+## Что нового в 1.3.8
 
-- **История версий.** Откройте «О программе» → «Что нового», чтобы посмотреть изменения и даты публикации в обратном хронологическом порядке.
-- **Обновление с 1.3.6.** Исправлен сценарий, при котором после установки Electron запускал прежнюю версию из оставшегося архива. Настройки и история боёв сохраняются.
+- **Кулачник.** В русском интерфейсе счётчика используется название класса из AION 2.
 
-[Изменения версии 1.3.6](https://github.com/Accapura/AionDpsMeter/releases/tag/v1.3.6)
+- **Обновление с 1.3.7.** Откройте «О программе» и установите лёгкое обновление после его появления. Настройки и история боёв сохраняются.
+
+[Изменения версии 1.3.7](https://github.com/Accapura/AionDpsMeter/releases/tag/v1.3.7)
 
 ## ✨ Возможности
 
@@ -62,13 +63,13 @@
 
 <p align="center"><img src="docs/screenshots/ru-zombie.png" alt="Тема «Зомби»: качающаяся толпа и зелёная молния по рамке окна, оверлея и уведомлений" width="100%"><br><sub><b>Тема «Зомби»: качающаяся толпа и зелёная молния по рамке окна, оверлея и уведомлений</b></sub></p>
 
-<p align="center"><img src="docs/screenshots/ru-installer-1.3.7.jpg" alt="Главный экран установщика 1.3.7 с акулой и статусами компонентов" width="70%"><br><sub>Главный экран нового установщика</sub></p>
+<p align="center"><img src="docs/screenshots/ru-installer-1.3.8.jpg" alt="Главный экран установщика 1.3.8 с акулой и статусами компонентов" width="70%"><br><sub>Главный экран установщика</sub></p>
 
 ## 📥 Установка
 
 [Скачать установщик на GitHub](https://github.com/Accapura/AionDpsMeter/releases/latest)
 
-1. Скачайте **`AionDpsMeter.v1.3.7.exe`** в разделе **Assets** на странице релиза. Выберите язык и папку, затем нажмите «Установить».
+1. Скачайте **`AionDpsMeter.v1.3.8.exe`** в разделе **Assets** на странице релиза. Выберите язык и папку, затем нажмите «Установить».
 2. Если мастер обнаружит, что нужен **.NET 10 Runtime** или **Npcap**, нажмите «Скачать и установить компоненты». Подтвердите запрос Windows, если он появится. Для Npcap откроется официальный установщик. Оставьте его настройки по умолчанию.
 3. Запустите Aion DPS Meter из меню «Пуск» до входа на персонажа. Если игра уже открыта и оверлей просит перезайти, выйдите к выбору персонажа и войдите снова.
 
@@ -119,8 +120,8 @@ Pop-Location
 python -m pip install Pillow playwright
 python -m playwright install chromium
 Push-Location setup
-python art2.py 1.3.7
-python gen.py 1.3.7 ../dist/AionDpsMeter-win32-x64
+python art2.py 1.3.8
+python gen.py 1.3.8 ../dist/AionDpsMeter-win32-x64
 makensis setup.nsi
 Pop-Location
 ```

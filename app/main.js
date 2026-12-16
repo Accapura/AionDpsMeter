@@ -22,6 +22,7 @@ const ROOT = __dirname;
 const PKG = require('./package.json');
 const newer = (a, b) => { const x = String(a).split('-')[0].split('.').map(Number), y = String(b).split('-')[0].split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const APP_VERSION = PKG.version; // версия этой копии программы (у лёгкого обновления — своя)
+const IS_BETA = APP_VERSION.includes('-beta.');
 const SHELL = PKG.shell || '';   // «оболочка»: Electron и модуль чтения, с которыми совместимо лёгкое обновление
 const ASSETS = path.join(ROOT, 'assets');
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
@@ -210,7 +211,7 @@ function patchSettings(patch) {
   if ('ovView' in patch) applyOverlayView();
   if ('clickThrough' in patch) applyClickThrough();
   if ('autoHide' in patch) applyOverlayVisibility();
-  if ('autoStart' in patch && !APP_VERSION.includes('-beta.')) { try { app.setLoginItemSettings({ openAtLogin: !!settings.autoStart, args: ['--hidden'] }); } catch { /* не критично */ } }
+  if ('autoStart' in patch && !IS_BETA) { try { app.setLoginItemSettings({ openAtLogin: !!settings.autoStart, args: ['--hidden'] }); } catch { /* не критично */ } }
   if ('discordRpc' in patch) rpc.update();
   if ('lang' in patch) { bridge.send('lang ' + settings.lang); buildTray(); broadcastSchedule(); }
   if (patch.hotkeys) registerHotkeys();
@@ -682,7 +683,7 @@ async function updateFeed(manual) {
     patchSettings({ seenFeedIds: feed.events.map(e => e.id) });
   }
   broadcastSchedule();
-  if (!APP_VERSION.includes('-beta.')) checkUpdate();
+  if (!IS_BETA) checkUpdate();
   if (manual) return feedState;
 }
 
@@ -1294,7 +1295,7 @@ function cardStyleOf(name) {
   }
   return CARD_STYLES[name] || CARD_STYLES.lavender;
 }
-const CARD_CLASS = { Gladiator: 'Гладиатор', Templar: 'Страж', Ranger: 'Стрелок', Assassin: 'Убийца', Sorcerer: 'Волшебник', Elementalist: 'Заклинатель', Cleric: 'Целитель', Chanter: 'Чародей', Brawler: 'Боец' };
+const CARD_CLASS = { Gladiator: 'Гладиатор', Templar: 'Страж', Ranger: 'Стрелок', Assassin: 'Убийца', Sorcerer: 'Волшебник', Elementalist: 'Заклинатель', Cleric: 'Целитель', Chanter: 'Чародей', Brawler: 'Кулачник' };
 function cardOpts(o) { return { ...DEFAULTS.card, ...(settings.card || {}), ...(o || {}) }; }
 function cardHtmlCompact(f, o) {
   const st = cardStyleOf(o.style);
@@ -1554,6 +1555,7 @@ const UPDATE_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(github\.com|githubusercontent\.
 const UPD_DIR = () => path.join(app.getPath('userData'), 'updates');
 const updater = { state: 'idle', progress: 0, error: '' };
 function updatePlan() {
+  if (IS_BETA) return null;
   const a = feed?.app;
   if (!a || !a.version || !newer(a.version, APP_VERSION)) return null;
   const p = a.patch;
