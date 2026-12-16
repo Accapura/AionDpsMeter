@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "updated": "2026-12-01",
+  "version": 9,
+  "updated": "2026-12-16",
   "note": "Расписание AION 2 Global. Часы сервера Global — GMT+9; в программе время показывается по вашим местным часам.",
   "serverTz": {
     "default": "Asia/Seoul"
@@ -136,19 +136,20 @@
     }
   ],
   "app": {
-    "version": "1.3.7",
-    "url": "https://github.com/Accapura/AionDpsMeter/releases/download/v1.3.7/AionDpsMeter.v1.3.7.exe",
-    "size": 108234228,
-    "sha256": "90995ce917fa3e8d18d3bf776409139ea3c78289613dae1110528a575c3d2d4d",
-    "notes": "• История версий в разделе «О программе»\n• Исправлено обновление с 1.3.6",
+    "version": "1.3.8",
+    "url": "https://github.com/Accapura/AionDpsMeter/releases/download/v1.3.8/AionDpsMeter.v1.3.8.exe",
+    "size": 108246290,
+    "sha256": "ca60c03234fa471759a6383e2ec38459684f2009b985351832c81ef53fbc57b9",
+    "notes": "• В русском интерфейсе Brawler называется «Кулачник», как в AION 2.",
     "patch": {
-      "url": "https://raw.githubusercontent.com/Accapura/AionDpsMeter/refs/heads/main/updates/AionDpsMeter-patch-1.3.7.gz",
-      "size": 1743103,
-      "sha256": "badbd45c5859c417f19cec5b73ad5cb3457076776d9fd3161320a6ed534ebef5",
+      "url": "https://github.com/Accapura/AionDpsMeter/releases/download/v1.3.8/AionDpsMeter-patch-1.3.8.gz",
+      "size": 1743269,
+      "sha256": "1a770e7fb3d4a13147de4fdcebb3a5bb51c869bbdd1205e68d38baed665ea694",
       "shell": "e33-net10"
     }
   },
   "releaseDates": {
-    "1.3.7": "2026-12-01"
+    "1.3.7": "2026-12-01",
+    "1.3.8": "2026-12-16"
   }
 }
